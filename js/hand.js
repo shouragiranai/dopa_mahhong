@@ -199,13 +199,60 @@
     return res;
   }
 
-  /** ツモった牌がカンチャン/ペンチャンを埋めたか */
-  function fillShape(c13, w) {
+  /**
+   * ツモった牌 w が「本当に」カンチャン/ペンチャンを埋めたか。
+   * ツモ前の手牌を、向聴数が最小で、その中でも面子が最多になる読み方で分解する。
+   * そのどれかにカンチャン(w-1,w+1) / ペンチャン(12→3, 89→7) の塔子があり、
+   * かつツモで向聴数が進んだときだけ判定する。
+   *  例) 4456 + 5 → 「456 + 浮き4」と読むので対象外
+   *      44566 + 5 → 「456 + 4_6」と読むのでカンチャン
+   */
+  function fillShape(c13, w, meldCount) {
     if (w >= 27) return null;
     const n = w % 9;
-    if (n === 2 && c13[w - 1] > 0 && c13[w - 2] > 0) return 'ペンチャン';
-    if (n === 6 && c13[w + 1] > 0 && c13[w + 2] > 0) return 'ペンチャン';
-    if (n >= 1 && n <= 7 && c13[w - 1] > 0 && c13[w + 1] > 0) return 'カンチャン';
+    const kan = n >= 1 && n <= 7 ? (w - 1) * 100 + (w + 1) : null;
+    const pen = n === 2 ? (w - 2) * 100 + (w - 1) : n === 6 ? (w + 1) * 100 + (w + 2) : null;
+    if (kan === null && pen === null) return null;
+    const mc = meldCount || 0;
+    const after = c13.slice();
+    after[w]++;
+    if (shantenNormal(after, mc) >= shantenNormal(c13, mc)) return null;
+    const c = c13.slice();
+    const need = 4 - mc;
+    let bestS = 99, bestM = -1, hitKan = false, hitPen = false;
+    const ts = [];
+    (function dfs(i, m, p) {
+      while (i < 34 && c[i] === 0) i++;
+      if (i >= 34) {
+        const mm = Math.min(m, need);
+        let t = ts.length;
+        if (mm + t > need) t = need - mm;
+        const sh = 2 * (need - mm) - t - p;
+        if (sh < bestS || (sh === bestS && m > bestM)) {
+          bestS = sh; bestM = m; hitKan = false; hitPen = false;
+        }
+        if (sh === bestS && m === bestM) {
+          if (ts.includes(kan)) hitKan = true;
+          if (ts.includes(pen)) hitPen = true;
+        }
+        return;
+      }
+      if (c[i] >= 3) { c[i] -= 3; dfs(i, m + 1, p); c[i] += 3; }
+      if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) {
+        c[i]--; c[i + 1]--; c[i + 2]--; dfs(i, m + 1, p); c[i]++; c[i + 1]++; c[i + 2]++;
+      }
+      if (c[i] >= 2) {
+        c[i] -= 2;
+        if (!p) dfs(i, m, 1);
+        ts.push(-1); dfs(i, m, p); ts.pop();
+        c[i] += 2;
+      }
+      if (i < 27 && i % 9 <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; ts.push(i * 100 + i + 1); dfs(i, m, p); ts.pop(); c[i]++; c[i + 1]++; }
+      if (i < 27 && i % 9 <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; ts.push(i * 100 + i + 2); dfs(i, m, p); ts.pop(); c[i]++; c[i + 2]++; }
+      c[i]--; dfs(i, m, p); c[i]++;
+    })(0, 0, 0);
+    if (hitPen) return 'ペンチャン';
+    if (hitKan) return 'カンチャン';
     return null;
   }
 

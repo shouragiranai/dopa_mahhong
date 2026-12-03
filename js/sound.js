@@ -116,34 +116,62 @@
       if (!ok()) return;
       tone({ type: 'sine', f: 1500, dur: 0.04, vol: 0.04 });
     },
-    // ドパッ!!
+    // キュイーン (パチンコ風の鋭い上昇音 → 伸び)。rise: 上昇にかける秒数
+    kyuin(rise, hold) {
+      if (!ok()) return;
+      rise = rise || 0.55;
+      hold = hold || 0.9;
+      const t0 = now();
+      const top = 2700;
+      const mk = (type, mul, vol, detune) => {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.detune.value = detune || 0;
+        o.frequency.setValueAtTime(380 * mul, t0);
+        o.frequency.exponentialRampToValueAtTime(top * 0.85 * mul, t0 + rise * 0.8);
+        o.frequency.exponentialRampToValueAtTime(top * mul, t0 + rise);
+        o.frequency.linearRampToValueAtTime(top * 1.03 * mul, t0 + rise + hold);
+        // ビブラート (だんだん速く深く)
+        const lfo = ctx.createOscillator();
+        lfo.frequency.setValueAtTime(9, t0);
+        lfo.frequency.linearRampToValueAtTime(32, t0 + rise);
+        const ld = ctx.createGain();
+        ld.gain.setValueAtTime(5 * mul, t0);
+        ld.gain.linearRampToValueAtTime(70 * mul, t0 + rise + 0.1);
+        lfo.connect(ld).connect(o.frequency);
+        const gn = ctx.createGain();
+        gn.gain.setValueAtTime(0.0001, t0);
+        gn.gain.exponentialRampToValueAtTime(vol * 0.5, t0 + 0.04);
+        gn.gain.exponentialRampToValueAtTime(vol, t0 + rise);
+        gn.gain.setValueAtTime(vol, t0 + rise + hold * 0.45);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t0 + rise + hold);
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 7000;
+        o.connect(gn).connect(f);
+        out(f, 0.45);
+        const end = t0 + rise + hold + 0.05;
+        o.start(t0); lfo.start(t0); o.stop(end); lfo.stop(end);
+      };
+      mk('sawtooth', 1, 0.11, 0);
+      mk('square', 1, 0.06, 12);
+      mk('sine', 0.5, 0.16, 0);
+      mk('triangle', 2, 0.035, -8);
+      // 立ち上がりの「キュ」
+      noise({ f: 5000, f2: 9000, q: 3, dur: 0.12, vol: 0.18 });
+      // 伸びの頂点でキラッ
+      [96, 100, 103, 108].forEach((n, i) => tone({ type: 'triangle', f: note(n), dur: 0.4, vol: 0.07, t: rise + i * 0.05, wet: 0.6 }));
+    },
+    // 着地 (演出で牌が手牌に入った瞬間)
     dopa(power) {
       if (!ok()) return;
-      power = power || 1;
-      // 低音ドゥン
-      tone({ type: 'sine', f: 160, f2: 45, dur: 0.35, vol: 0.7 });
-      noise({ ftype: 'lowpass', f: 400, dur: 0.18, vol: 0.5 });
-      // パッ (上昇ポップ)
-      tone({ type: 'square', f: 300, f2: 1600, dur: 0.12, vol: 0.18, t: 0.04, lp: 3000 });
-      tone({ type: 'sine', f: 600, f2: 2400, dur: 0.15, vol: 0.3, t: 0.05 });
-      // キラキラアルペジオ
-      [84, 88, 91, 96, 100, 103].forEach((n, i) => {
-        tone({ type: 'triangle', f: note(n), dur: 0.35, vol: 0.16, t: 0.1 + i * 0.045, wet: 0.5 });
-        tone({ type: 'sine', f: note(n + 12), dur: 0.2, vol: 0.06, t: 0.1 + i * 0.045 });
-      });
-      // コイン
-      tone({ type: 'square', f: note(83), dur: 0.08, vol: 0.1, t: 0.42, lp: 4000 });
-      tone({ type: 'square', f: note(88), dur: 0.45, vol: 0.1, t: 0.5, lp: 4000, wet: 0.4 });
-      if (power > 1) {
-        [72, 76, 79, 84].forEach((n) => tone({ type: 'sawtooth', f: note(n), dur: 0.9, vol: 0.06, t: 0.5, lp: 2500, wet: 0.6 }));
-      }
+      if (power > 1) { SFX.kyuin(0.4, 1.0); return; }
+      tone({ type: 'sine', f: 120, f2: 50, dur: 0.25, vol: 0.4 });
+      [88, 91, 96, 100, 103].forEach((n, i) => tone({ type: 'triangle', f: note(n), dur: 0.3, vol: 0.1, t: i * 0.04, wet: 0.5 }));
     },
     spin() {
       if (!ok()) return;
-      for (let i = 0; i < 6; i++) {
-        noise({ f: 1500 + i * 500, q: 6, dur: 0.06, vol: 0.12, t: i * 0.07 });
-      }
-      tone({ type: 'sine', f: 300, f2: 1400, dur: 0.5, vol: 0.12 });
+      SFX.kyuin(0.62, 0.95);
     },
     call() {
       if (!ok()) return;

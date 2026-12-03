@@ -265,7 +265,7 @@
       const mc = p.melds.length;
       const shBefore = H.shanten(before, mc);
       const shAfter = H.shanten(countsOf(p.hand), mc);
-      const shape = shAfter < shBefore ? H.fillShape(before, T.tType(drawn)) : null;
+      const shape = H.fillShape(before, T.tType(drawn), mc);
       if (shape) {
         this.hideId = drawn;
         this.render(game);

@@ -123,13 +123,12 @@
       targetEl.classList.add('dopa-hit');
       setTimeout(() => targetEl.classList.remove('dopa-hit'), 900);
       SFX().dopa(1);
-      g.Sound.line(0, 'dopa');
       this.flash('radial-gradient(circle at ' + tc.x + 'px ' + tc.y + 'px, rgba(255,240,120,.9), rgba(255,80,220,.3) 40%, transparent 70%)', 450);
       this.ring(tc.x, tc.y, { color: '#ffe14d', size: 70, scale: 5 });
       this.ring(tc.x, tc.y, { color: '#ff4fd8', size: 70, scale: 7, delay: 90 });
       this.burst(tc.x, tc.y, { n: 46, spread: 260, gravity: -40 });
       this.shake(9, 380);
-      this.text('ドパッ!!', { pos: { x: tc.x, y: tc.y - 120 * s }, size: 92, cls: 'fx-dopa-text', hold: 520, from: 2.2 });
+      this.text('キュイーン!!', { pos: { x: tc.x, y: tc.y - 120 * s }, size: 92, cls: 'fx-dopa-text', hold: 520, from: 2.2 });
       if (label) this.text(label + '!', { pos: { x: tc.x, y: tc.y - 210 * s }, size: 40, cls: 'fx-dopa-sub', hold: 600, from: 0.4 });
       await this.wait(420);
     },
