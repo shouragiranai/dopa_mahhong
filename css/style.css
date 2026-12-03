@@ -411,3 +411,7 @@ body.wide .pond { left: 390px; top: 582px; width: auto; }
 body.wide .prow { height: 94px; }
 body.wide .pond .sz-pond { --w: 64px; --h: 88px; --th: 6px; }
 body.wide .ohand { top: 884px; }
+/* 流局時の待ち表示 */
+.sz-dw { --w: 34px; --h: 46px; --th: 4px; }
+.dwait { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 8px; border-radius: 10px; background: rgba(47, 247, 255, .12); box-shadow: 0 0 0 1px rgba(47, 247, 255, .45); }
+.dwl { color: var(--gold); font-size: 15px; margin-right: 4px; }

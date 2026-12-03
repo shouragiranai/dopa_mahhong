@@ -298,7 +298,7 @@
       const mc = p.melds.length;
       const shBefore = H.shanten(before, mc);
       const shAfter = H.shanten(countsOf(p.hand), mc);
-      const shape = H.fillShape(before, T.tType(drawn), mc);
+      const shape = shAfter >= 0 ? H.fillShape(before, T.tType(drawn), mc) : null;
       if (shape) {
         this.hideId = drawn;
         this.render(game);
@@ -336,18 +336,8 @@
       Snd.line(pi, type === 'pon' || type === 'chi' ? type : 'kan');
       this.render(game);
       FX.callout(names[type], this.seatHandRect(pi), 'c-' + type);
-      if (pi === 0 && info && info.shape) {
-        // チーでカンチャン・ペンチャンが埋まった時もドパ
-        const els = document.querySelectorAll('#mymelds .meld');
-        const last = els[els.length - 1];
-        const t = last && last.querySelector('.tile.side');
-        if (t) {
-          t.style.visibility = 'hidden';
-          await FX.dopa(info.tileId, t, info.shape);
-        }
-      } else {
-        await new Promise((r) => setTimeout(r, 500 * this.speed));
-      }
+      // チーでカンチャン・ペンチャンが埋まってもキュイーンは無し (ツモで埋めた時だけ)
+      await new Promise((r) => setTimeout(r, 500 * this.speed));
     },
 
     async winEffect(game, w) {
@@ -357,12 +347,19 @@
       if (w.tsumo) {
         Snd.line(w.who, 'tsumo');
         let rect;
-        if (w.who === 0) {
+        if (w.who === 0 && this.starId === w.tile) {
+          // 流れ星はツモった時に落ちてきているので、ここでは和了の爆発だけ
           const el = $(`#myhand .tile[data-id="${w.tile}"]`);
-          if (el) el.style.visibility = 'hidden';
           rect = el ? el.getBoundingClientRect() : this.seatHandRect(0);
-        } else rect = this.seatHandRect(w.who);
-        await FX.tsumoStar(w.tile, rect, { big, shape });
+          await FX.tsumoBoom(rect, { big, shape });
+        } else {
+          if (w.who === 0) {
+            const el = $(`#myhand .tile[data-id="${w.tile}"]`);
+            if (el) el.style.visibility = 'hidden';
+            rect = el ? el.getBoundingClientRect() : this.seatHandRect(0);
+          } else rect = this.seatHandRect(w.who);
+          await FX.tsumoStar(w.tile, rect, { big, shape });
+        }
         if (shape) Snd.SFX.dopa(2);
       } else {
         Snd.line(w.who, 'ron');
@@ -386,7 +383,17 @@
     },
     clearActions() { $('#actions').innerHTML = ''; },
 
-    turnAction(game, pi, o) {
+    async turnAction(game, pi, o) {
+      // ツモ和了できる牌を引いたら、ボタンを出す前に流れ星が落ちてくる
+      if (o.tsumo && o.drawn != null && this.starId !== o.drawn) {
+        this.starId = o.drawn;
+        this.render(game);
+        const el = $(`#myhand .tile[data-id="${o.drawn}"]`);
+        if (el) el.style.visibility = 'hidden';
+        await FX.tsumoStar(o.drawn, el ? el.getBoundingClientRect() : this.seatHandRect(0), { fallOnly: true });
+        if (el) el.style.visibility = '';
+        this.render(game);
+      }
       return new Promise((resolve) => {
         const done = (a) => {
           this.pending = null;
@@ -591,7 +598,12 @@
         body = '<div class="d-list">' + game.players.map((p, i) => {
           const tp = info.tenpai[i];
           const ng = info.nagashi && info.nagashi.includes(i);
-          return `<div class="drow ${tp ? 'tp' : ''}"><span class="dn">${p.name}</span><span class="ds">${ng ? '流し満貫' : tp ? '聴牌' : 'ノーテン'}</span>` +
+          let wt = '';
+          if (tp) {
+            const ws = H.waits(countsOf(p.hand), p.melds.length);
+            wt = `<span class="dwait"><span class="dwl">待ち</span>${ws.map((t) => T.tileHTML(t, { sz: 'dw', type: true })).join('')}</span>`;
+          }
+          return `<div class="drow ${tp ? 'tp' : ''}"><span class="dn">${p.name}</span><span class="ds">${ng ? '流し満貫' : tp ? '聴牌' : 'ノーテン'}</span>${wt}` +
             (tp ? `<div class="dh">${this.handResultHTML(game, p, null, false)}</div>` : '') + '</div>';
         }).join('') + '</div>';
       } else if (info.who >= 0) {

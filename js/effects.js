@@ -243,6 +243,26 @@
       });
       star.remove();
       tail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => tail.remove();
+      if (o.fallOnly) {
+        // ツモ牌が手牌に着地しただけ (和了演出はツモボタンを押してから)
+        SFX().dopa(1);
+        for (let i = 0; i < 2; i++) this.ring(tc.x, tc.y, { color: ['#fff6a8', '#9ff3ff'][i], size: 70, scale: 3.5, delay: i * 90, dur: 650 });
+        this.burst(tc.x, tc.y, { n: 26, spread: 160, shape: 'star', colors: ['#fff6a8', '#9ff3ff', '#fff'], size: 10, dur: 800 });
+        night.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => night.remove();
+        await this.wait(250);
+        return;
+      }
+      await this.tsumoBoom(targetRect, o, night);
+    },
+
+    // ツモ和了の爆発 (流れ星が落ちた後)
+    async tsumoBoom(targetRect, o, night) {
+      o = o || {};
+      const tc = this.center(targetRect);
+      if (!night) {
+        night = this.el('fx-night');
+        night.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'forwards' });
+      }
       SFX().winImpact(o.big);
       this.flash('radial-gradient(circle at ' + tc.x + 'px ' + tc.y + 'px, #fff, rgba(255,230,120,.8) 30%, rgba(120,220,255,.2) 60%, transparent)', 800);
       for (let i = 0; i < 3; i++) this.ring(tc.x, tc.y, { color: ['#fff6a8', '#9ff3ff', '#ff9cf0'][i], size: 80, scale: 9, delay: i * 110, dur: 900 });
