@@ -34,6 +34,10 @@
     </div>
   </div>
   <button id="fsbtn" title="全画面">⛶</button>
+  <div id="toggles">
+    <button id="tg-nocall" class="tg">鳴きなし</button>
+    <button id="tg-autowin" class="tg">自動和了</button>
+  </div>
   <div id="fx"></div>
   <div id="modal" class="hidden"></div>
 
@@ -58,7 +62,7 @@
         <label><input type="checkbox" id="opt-sfx" checked> 効果音</label>
         <label><input type="checkbox" id="opt-voice" checked> ボイス</label>
         <label><input type="checkbox" id="opt-fast"> 高速モード</label>
-        <label><input type="checkbox" id="opt-nocall"> 鳴きの確認をしない</label>
+        <label><input type="checkbox" id="opt-nocall"> 鳴きなし (対局中も右上で切替)</label>
       </div>
       <details class="t-rules">
         <summary>ルール・ローカル役一覧</summary>

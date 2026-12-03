@@ -452,3 +452,13 @@ body.wide .owait.s2 { top: 104px; }
 body.wide .owait.s1 { top: 284px; }
 #actions { z-index: 5; }
 #stage:has(#actions .abtn) .owait.s1, #stage:has(#actions .abtn) .owait.s0 { opacity: .25; }
+/* ---------- 鳴きなし / 自動和了 トグル ---------- */
+#toggles { position: fixed; right: 56px; top: 8px; z-index: 55; display: none; gap: 6px; }
+body.playing #toggles { display: flex; }
+.tg {
+  height: 40px; padding: 0 12px; border-radius: 10px; border: 0; cursor: pointer; font-size: 15px; font-weight: 900;
+  color: rgba(255, 255, 255, .6); background: rgba(30, 8, 60, .75); box-shadow: 0 0 0 1px rgba(255, 255, 255, .3);
+}
+.tg::before { content: '○ '; }
+.tg.on { color: #fff; background: linear-gradient(180deg, #ff4fae, #b0156b); box-shadow: 0 0 0 1px #ffb3e0, 0 0 14px rgba(255, 47, 180, .8); }
+.tg.on::before { content: '● '; }

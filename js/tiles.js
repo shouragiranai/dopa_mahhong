@@ -113,10 +113,7 @@
       }
       return SOU[n].map(([x, y, c, h, a]) => stick(x, y, red ? C.red : COL[c], h, a)).join('');
     }
-    if (t === 31) {
-      return `<rect x="11" y="13" width="38" height="54" rx="4" fill="none" stroke="${C.blue}" stroke-width="3.5"/>` +
-        `<rect x="16" y="18" width="28" height="44" rx="2" fill="none" stroke="${C.blue}" stroke-width="1.2"/>`;
-    }
+    if (t === 31) return ''; // 白は真っ白
     const col = t === 32 ? C.green : t === 33 ? C.red : C.navy;
     return `<text x="30" y="56" font-size="44" text-anchor="middle" fill="${col}" ${FONT}>${HONOR[t - 27]}</text>`;
   }

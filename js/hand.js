@@ -201,11 +201,13 @@
 
   /**
    * ツモった牌 w が「本当に」カンチャン/ペンチャンを埋めたか。
-   * ツモ前の手牌を、向聴数が最小で、その中でも面子が最多になる読み方で分解する。
-   * そのどれかにカンチャン(w-1,w+1) / ペンチャン(12→3, 89→7) の塔子があり、
-   * かつツモで向聴数が進んだときだけ判定する。
-   *  例) 4456 + 5 → 「456 + 浮き4」と読むので対象外
-   *      44566 + 5 → 「456 + 4_6」と読むのでカンチャン
+   * ツモ前の手牌の全ての読み方について、w をどう使うか (塔子を面子にする / 浮き牌にくっつける / 浮かせる)
+   * を列挙し、ツモ後の形が一番良くなる使い方 (向聴数 → 面子数 → 残る両面の数) を選ぶ。
+   * その一番良い使い方が全部「カンチャン/ペンチャンを面子にした」ものの時だけ判定する。
+   *  例) 4456 + 5   → 456+浮き4 に 5 がくっついただけとも読める → 対象外
+   *      44566 + 5  → 4_6 を埋めて 456,456 → カンチャン
+   *      56789 + 7  → 56 を埋めても 89 を埋めても同じ → 両面とも読めるので対象外
+   *      1245 + 3   → 123+45 (両面が残る) の方が 345+12 より良い → ペンチャン
    */
   function fillShape(c13, w, meldCount) {
     if (w >= 27) return null;
@@ -213,7 +215,6 @@
     const kan = n >= 1 && n <= 7 ? (w - 1) * 100 + (w + 1) : null;
     const pen = n === 2 ? (w - 2) * 100 + (w - 1) : n === 6 ? (w + 1) * 100 + (w + 2) : null;
     if (kan === null && pen === null) return null;
-    // 同じ牌で埋まる両面ターツ (例: 56789+7 は 56+789 と見れば両面)
     const ryan = [];
     if (n >= 3) ryan.push((w - 2) * 100 + (w - 1));
     if (n <= 5) ryan.push((w + 1) * 100 + (w + 2));
@@ -221,24 +222,44 @@
     const after = c13.slice();
     after[w]++;
     if (shantenNormal(after, mc) >= shantenNormal(c13, mc)) return null;
-    const c = c13.slice();
     const need = 4 - mc;
-    let bestS = 99, bestM = -1, hitKan = false, hitPen = false, hitRyan = false;
-    const ts = [];
+    const isRyan = (x) => x < 10000 && x % 100 === Math.floor(x / 100) + 1 && Math.floor(x / 100) % 9 >= 1 && Math.floor(x / 100) % 9 <= 6;
+    let best = null;
+    const kinds = new Set();
+    const consider = (m, tl, p, kind) => {
+      const mm = Math.min(m, need);
+      let t = tl.length;
+      if (mm + t > need) t = need - mm;
+      const sh = 2 * (need - mm) - t - p;
+      const score = [sh, -m, -tl.filter(isRyan).length];
+      let cmp = 0;
+      if (best) for (let k = 0; k < 3 && !cmp; k++) cmp = score[k] - best[k];
+      if (!best || cmp < 0) { best = score; kinds.clear(); }
+      if (!best || cmp <= 0) kinds.add(kind);
+    };
+    const c = c13.slice();
+    const ts = [], fl = [];
     (function dfs(i, m, p) {
       while (i < 34 && c[i] === 0) i++;
       if (i >= 34) {
-        const mm = Math.min(m, need);
-        let t = ts.length;
-        if (mm + t > need) t = need - mm;
-        const sh = 2 * (need - mm) - t - p;
-        if (sh < bestS || (sh === bestS && m > bestM)) {
-          bestS = sh; bestM = m; hitKan = false; hitPen = false; hitRyan = false;
-        }
-        if (sh === bestS && m === bestM) {
-          if (ts.includes(kan)) hitKan = true;
-          if (ts.includes(pen)) hitPen = true;
-          if (ryan.some((r) => ts.includes(r))) hitRyan = true;
+        // w で塔子を面子にする
+        ts.forEach((x, j) => {
+          const rest = ts.slice(0, j).concat(ts.slice(j + 1));
+          if (x === kan) consider(m + 1, rest, p, 'kan');
+          else if (x === pen) consider(m + 1, rest, p, 'pen');
+          else if (ryan.includes(x)) consider(m + 1, rest, p, 'ryan');
+          else if (x === 10000 + w) consider(m + 1, rest, p, 'other');
+        });
+        // 浮き牌にくっつける / 浮かせる
+        consider(m, ts, p, 'other');
+        for (const f of fl) {
+          if (f === w) {
+            if (!p) consider(m, ts, 1, 'other');
+            consider(m, ts.concat([10000 + w]), p, 'other');
+          } else if (f < 27 && Math.floor(f / 9) === Math.floor(w / 9) && Math.abs(f - w) <= 2) {
+            const lo = Math.min(f, w), hi = Math.max(f, w);
+            consider(m, ts.concat([lo * 100 + hi]), p, 'other');
+          }
         }
         return;
       }
@@ -249,17 +270,17 @@
       if (c[i] >= 2) {
         c[i] -= 2;
         if (!p) dfs(i, m, 1);
-        ts.push(-1); dfs(i, m, p); ts.pop();
+        ts.push(10000 + i); dfs(i, m, p); ts.pop();
         c[i] += 2;
       }
       if (i < 27 && i % 9 <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; ts.push(i * 100 + i + 1); dfs(i, m, p); ts.pop(); c[i]++; c[i + 1]++; }
       if (i < 27 && i % 9 <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; ts.push(i * 100 + i + 2); dfs(i, m, p); ts.pop(); c[i]++; c[i + 2]++; }
-      c[i]--; dfs(i, m, p); c[i]++;
+      c[i]--; fl.push(i); dfs(i, m, p); fl.pop(); c[i]++;
     })(0, 0, 0);
-    // 両面が埋まったとも読めるなら、ただの両面扱い (キュイーン無し)
-    if (hitRyan) return null;
-    if (hitPen) return 'ペンチャン';
-    if (hitKan) return 'カンチャン';
+    // 両面を埋めた/くっついただけ とも読めるなら対象外
+    if (kinds.has('ryan') || kinds.has('other')) return null;
+    if (kinds.has('pen')) return 'ペンチャン';
+    if (kinds.has('kan')) return 'カンチャン';
     return null;
   }
 

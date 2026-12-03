@@ -10,10 +10,12 @@
     g.Sound.voice = document.getElementById('opt-voice').checked;
     UI.speed = document.getElementById('opt-fast').checked ? 0.5 : 1;
     UI.noCalls = document.getElementById('opt-nocall').checked;
+    UI.syncToggles();
     g.Sound.myVoice = (document.querySelector('input[name="myvoice"]:checked') || {}).value || 'kawaii';
     g.Sound.loadVoices();
     const title = document.getElementById('title');
     title.classList.add('out');
+    document.body.classList.add('playing');
     setTimeout(() => title.remove(), 600);
     const game = new g.Game(UI, { hanchan });
     g.currentGame = game;
@@ -25,7 +27,10 @@
 
   const fs = document.getElementById('fsbtn');
   const de = document.documentElement;
-  if (!de.requestFullscreen && !de.webkitRequestFullscreen) fs.style.display = 'none';
+  if (!de.requestFullscreen && !de.webkitRequestFullscreen) {
+    fs.style.display = 'none';
+    document.getElementById('toggles').style.right = '8px';
+  }
   fs.addEventListener('click', () => {
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else (de.requestFullscreen || de.webkitRequestFullscreen).call(de);

@@ -32,6 +32,23 @@
       }
       this.fit();
       addEventListener('resize', () => this.fit());
+      // 対局中に切り替えられる 鳴きなし / 自動和了
+      $('#tg-nocall').addEventListener('click', () => {
+        this.noCalls = !this.noCalls;
+        Snd.SFX.click();
+        this.syncToggles();
+        // 鳴き確認中に押したらそのままスキップ
+        const pend = this.pending;
+        if (this.noCalls && pend && pend.kind === 'call' && !pend.opts.ron) pend.resolve({ type: 'skip' });
+      });
+      $('#tg-autowin').addEventListener('click', () => {
+        this.autoTsumo = this.autoRon = !this.autoRon;
+        Snd.SFX.click();
+        this.syncToggles();
+        const pend = this.pending;
+        if (this.autoRon && pend && pend.kind === 'call' && pend.opts.ron) pend.resolve({ type: 'ron' });
+        else if (this.autoRon && pend && pend.kind === 'turn' && pend.opts.tsumo) pend.resolve({ type: 'tsumo' });
+      });
       const hand = $('#myhand');
       hand.addEventListener('click', (e) => {
         const t = e.target.closest('.tile');
@@ -45,6 +62,11 @@
         }
       });
       hand.addEventListener('mouseleave', () => { this.hoverId = null; this.updateHint(); });
+    },
+
+    syncToggles() {
+      $('#tg-nocall').classList.toggle('on', !!this.noCalls);
+      $('#tg-autowin').classList.toggle('on', !!this.autoRon);
     },
 
     fit() {
