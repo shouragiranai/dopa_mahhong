@@ -106,6 +106,7 @@
       const s = this.sc();
       const tr = targetEl.getBoundingClientRect();
       const tc = this.center(tr);
+      const ts = tr.width ? tr.width / 58 : s;
       const st = { x: innerWidth / 2, y: innerHeight * 0.38 };
       SFX().spin();
       const glow = this.el('fx-dopa-glow', { left: st.x + 'px', top: st.y + 'px', width: 240 * s + 'px', height: 240 * s + 'px' });
@@ -115,7 +116,7 @@
       const a = w.animate([
         { transform: `translate(${st.x}px,${st.y}px) translate(-50%,-50%) perspective(600px) scale(${s * 2.4}) rotateY(0deg) rotateZ(-25deg)`, opacity: 0 },
         { transform: `translate(${st.x}px,${st.y}px) translate(-50%,-50%) perspective(600px) scale(${s * 2.6}) rotateY(360deg) rotateZ(10deg)`, opacity: 1, offset: 0.35 },
-        { transform: `translate(${tc.x}px,${tc.y}px) translate(-50%,-50%) perspective(600px) scale(${s}) rotateY(1440deg) rotateZ(0deg)`, opacity: 1 },
+        { transform: `translate(${tc.x}px,${tc.y}px) translate(-50%,-50%) perspective(600px) scale(${ts}) rotateY(1440deg) rotateZ(0deg)`, opacity: 1 },
       ], { duration: 820, easing: 'cubic-bezier(.55,0,.35,1)' });
       await a.finished;
       w.remove();

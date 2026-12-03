@@ -13,6 +13,7 @@
     game: null,
     pending: null,
     hoverId: null,
+    selId: null,
 
     speedFactor() { return this.speed; },
 
@@ -47,14 +48,36 @@
     },
 
     fit() {
-      const portrait = innerHeight > innerWidth * 1.1;
+      const iw = innerWidth, ih = innerHeight;
+      const portrait = ih > iw * 1.1;
+      const wide = !portrait && iw >= ih * 1.4;
       document.body.classList.toggle('portrait', portrait);
-      const W = portrait ? 960 : 1280, Hh = portrait ? 1300 : 960;
-      this.scale = Math.min(innerWidth / W, innerHeight / Hh);
-      const st = $('#stage');
+      document.body.classList.toggle('wide', wide);
+      let W = 1280, Hh = 960;
+      if (portrait) { W = 960; Hh = 1300; }
+      else if (wide) { W = 1600; Hh = Math.round(Math.min(1000, Math.max(720, W * ih / iw))); }
+      this.scale = Math.min(iw / W, ih / Hh);
+      const st = $('#stage'), tb = $('#table');
+      st.style.width = W + 'px';
+      st.style.height = Hh + 'px';
       st.style.transform = `scale(${this.scale})`;
-      st.style.left = (innerWidth - W * this.scale) / 2 + 'px';
-      st.style.top = (innerHeight - Hh * this.scale) / 2 + 'px';
+      st.style.left = (iw - W * this.scale) / 2 + 'px';
+      st.style.top = (ih - Hh * this.scale) / 2 + 'px';
+      tb.style.transform = tb.style.top = tb.style.left = '';
+      if (!wide) return;
+      // 横長: 卓を奥に傾けて縮め、下に大きな手牌のスペースを作る
+      const avail = Hh - 184;
+      const tilt = 'perspective(2400px) rotateX(16deg)';
+      tb.style.left = (W - 960) / 2 + 'px';
+      tb.style.top = '0px';
+      tb.style.transform = tilt;
+      let r = tb.getBoundingClientRect();
+      // 自分側の卓の手前(牌のない部分)は手牌バーの裏に隠れてOK
+      const k = Math.min(avail / (0.9 * r.height / this.scale), 1040 / (r.width / this.scale), 1.2);
+      tb.style.transform = `scale(${k}) ${tilt}`;
+      r = tb.getBoundingClientRect();
+      const top = (r.top - st.getBoundingClientRect().top) / this.scale;
+      tb.style.top = 4 + Math.max(0, (avail - 0.9 * r.height / this.scale) / 2) - top + 'px';
     },
 
     // ---------------- 描画 ----------------
@@ -171,6 +194,7 @@
           if (ok && good.has(t) && !o.riichiLocked) cls.push('good');
         }
         if (this.hideId === id) cls.push('hidden');
+        if (pend && this.selId === id) cls.push('sel');
         return T.tileHTML(id, { sz: 'hand', dora, cls: cls.join(' ') });
       };
       let h = ids.map((id) => tileFor(id)).join('');
@@ -211,13 +235,14 @@
       if (!game || !game.players) { el.innerHTML = ''; return; }
       const p = game.players[0];
       const mc = p.melds.length;
-      if (p.hand.length % 3 === 2 && this.hoverId != null && p.hand.includes(this.hoverId)) {
+      const hid = this.hoverId != null ? this.hoverId : this.selId;
+      if (p.hand.length % 3 === 2 && hid != null && p.hand.includes(hid)) {
         const c = countsOf(p.hand);
-        c[T.tType(this.hoverId)]--;
+        c[T.tType(hid)]--;
         const sh = H.shanten(c, mc);
         if (sh === 0) {
           const w = H.waits(c, mc);
-          const fur = w.some((t) => p.discardTypes.has(t) || t === T.tType(this.hoverId));
+          const fur = w.some((t) => p.discardTypes.has(t) || t === T.tType(hid));
           el.innerHTML = `<div class="hint-title">切ると <b class="tp">聴牌</b>${fur ? ' <span class="fur">フリテン</span>' : ''}</div><div class="waits">${this.waitsHTML(game, w)}</div>`;
         } else {
           el.innerHTML = `<div class="hint-title">切ると <b>${sh}向聴</b></div>`;
@@ -357,6 +382,7 @@
       return new Promise((resolve) => {
         const done = (a) => {
           this.pending = null;
+          this.selId = null;
           this.clearActions();
           this.render(game);
           resolve(a);
@@ -379,14 +405,14 @@
       this.clearActions();
       const pend = this.pending;
       if (pend.riichiMode) {
-        this.btn('キャンセル', 'gray', () => { pend.riichiMode = null; this.setTurnButtons(game, o); this.render(game); });
+        this.btn('キャンセル', 'gray', () => { pend.riichiMode = null; this.selId = null; this.setTurnButtons(game, o); this.render(game); });
         $('#actions').insertAdjacentHTML('afterbegin', '<div class="amsg">リーチ宣言牌を選んでください</div>');
         return;
       }
       if (o.tsumo) this.btn('ツモ', 'tsumo', () => pend.resolve({ type: 'tsumo' }));
       if (o.riichi.size && !o.riichiLocked) {
-        this.btn('リーチ', 'riichi', () => { pend.riichiMode = 'normal'; this.setTurnButtons(game, o); this.render(game); });
-        this.btn('オープンリーチ', 'oriichi', () => { pend.riichiMode = 'open'; this.setTurnButtons(game, o); this.render(game); });
+        this.btn('リーチ', 'riichi', () => { pend.riichiMode = 'normal'; this.selId = null; this.setTurnButtons(game, o); this.render(game); });
+        this.btn('オープンリーチ', 'oriichi', () => { pend.riichiMode = 'open'; this.selId = null; this.setTurnButtons(game, o); this.render(game); });
       }
       for (const k of o.kans) {
         this.btn('カン', 'kan', () => pend.resolve(k), `カン ${T.tileHTML(k.t, { sz: 'ind', type: true })}`);
@@ -402,8 +428,16 @@
       const t = T.tType(id);
       if (o.riichiLocked && id !== o.drawn) return;
       if (o.forbidden && o.forbidden.has(t)) { this.toast('喰い替えになるので切れません'); return; }
+      if (pend.riichiMode && !o.riichi.has(t)) { this.toast('その牌ではリーチできません'); return; }
+      // 誤打牌防止: 1回目で浮かせて、同じ牌をもう一度押したら切る
+      if (this.selId !== id) {
+        this.selId = id;
+        Snd.SFX.click();
+        this.renderMyHand(this.game);
+        return;
+      }
+      this.selId = null;
       if (pend.riichiMode) {
-        if (!o.riichi.has(t)) { this.toast('その牌ではリーチできません'); return; }
         pend.resolve({ type: 'discard', id, riichi: true, open: pend.riichiMode === 'open' });
         return;
       }
