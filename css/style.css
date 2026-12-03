@@ -387,13 +387,13 @@ body.portrait .abtn.tsumo, body.portrait .abtn.ron { font-size: 32px; }
 
 /* ---------- 横長画面 (スマホ横持ち・PC) ---------- */
 body.wide #table { transform-origin: 50% 50%; }
-body.wide #mybar { left: 16px; top: auto; bottom: 6px; width: 1568px; height: 172px; padding: 10px 16px; z-index: 3; background: linear-gradient(180deg, rgba(20, 6, 45, .82), rgba(30, 8, 60, .95)); }
+body.wide #mybar { left: 16px; top: auto; bottom: 6px; width: 1568px; height: 164px; padding: 10px 16px; z-index: 3; background: linear-gradient(180deg, rgba(20, 6, 45, .82), rgba(30, 8, 60, .95)); }
 body.wide #myhand { gap: 2px; }
-body.wide #myhand .sz-hand { --w: 96px; --h: 132px; --th: 10px; }
+body.wide #myhand .sz-hand { --w: 90px; --h: 124px; --th: 9px; }
 body.wide #myhand .gap { width: 20px; }
 body.wide #mymelds .sz-meld { --w: 60px; --h: 82px; --th: 7px; }
-body.wide #hint { left: 16px; top: auto; bottom: 192px; width: 330px; }
-body.wide #actions { right: 16px; top: auto; bottom: 196px; max-width: 360px; }
+body.wide #hint { left: 16px; top: auto; bottom: 184px; width: 330px; }
+body.wide #actions { right: 16px; top: auto; bottom: 186px; max-width: 360px; }
 body.wide .abtn { font-size: 28px; padding: 14px 26px; }
 body.wide .abtn.tsumo, body.wide .abtn.ron { font-size: 36px; }
 body.wide .amsg { font-size: 22px; width: 100%; text-align: right; }
@@ -402,7 +402,12 @@ body.wide #dorapanel .sz-dp { --w: 46px; --h: 63px; --th: 5px; }
 body.wide .dp-row > div { min-height: 68px; }
 body.wide .dp-label { font-size: 19px; }
 body.wide .dp-note { font-size: 15px; }
-body.wide .pond { left: 340px; top: 600px; width: 272px; }
-body.wide .prow { height: 64px; }
-body.wide .pond .sz-pond { --w: 44px; --h: 60px; --th: 5px; }
+/* 河は雀魂のバランス: 中央パネルを小さく、河を大きく、4家の河を風車状に配置 */
+body.wide #center { left: 390px; top: 390px; width: 180px; height: 180px; padding-top: 42px; gap: 2px; border-radius: 18px; }
+body.wide #c-round { font-size: 30px; }
+body.wide .sinfo { left: 390px; top: 534px; width: 180px; height: 34px; gap: 6px; }
+body.wide .stick { left: 420px; top: 572px; }
+body.wide .pond { left: 390px; top: 582px; width: auto; }
+body.wide .prow { height: 94px; }
+body.wide .pond .sz-pond { --w: 64px; --h: 88px; --th: 6px; }
 body.wide .ohand { top: 884px; }

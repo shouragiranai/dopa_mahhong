@@ -64,20 +64,23 @@
       st.style.left = (iw - W * this.scale) / 2 + 'px';
       st.style.top = (ih - Hh * this.scale) / 2 + 'px';
       tb.style.transform = tb.style.top = tb.style.left = '';
+      if (this.game && this.game.players) this.render(this.game);
       if (!wide) return;
       // 横長: 卓を奥に傾けて縮め、下に大きな手牌のスペースを作る
-      const avail = Hh - 184;
+      const avail = Hh - 176;
       const tilt = 'perspective(2400px) rotateX(16deg)';
       tb.style.left = (W - 960) / 2 + 'px';
       tb.style.top = '0px';
       tb.style.transform = tilt;
       let r = tb.getBoundingClientRect();
-      // 自分側の卓の手前(牌のない部分)は手牌バーの裏に隠れてOK
-      const k = Math.min(avail / (0.9 * r.height / this.scale), 1040 / (r.width / this.scale), 1.2);
+      // 卓の外周の空き(上端の少しと、牌のない自分側の手前)は画面外・手牌バーの裏に隠す
+      const T0 = 0.03, T1 = 0.91;
+      const k = Math.min(avail / ((T1 - T0) * r.height / this.scale), 1040 / (r.width / this.scale), 1.3);
       tb.style.transform = `scale(${k}) ${tilt}`;
       r = tb.getBoundingClientRect();
       const top = (r.top - st.getBoundingClientRect().top) / this.scale;
-      tb.style.top = 4 + Math.max(0, (avail - 0.9 * r.height / this.scale) / 2) - top + 'px';
+      const vh = r.height / this.scale;
+      tb.style.top = 2 + Math.max(0, (avail - (T1 - T0) * vh) / 2) - top - T0 * vh + 'px';
     },
 
     // ---------------- 描画 ----------------
@@ -127,9 +130,14 @@
         side = false;
       });
       let html = '';
-      for (let r = 0; r * 6 < vis.length; r++) {
+      // 横画面は実卓と同じく3段目から横に伸ばす (雀魂風)
+      const wide = document.body.classList.contains('wide');
+      for (let r = 0, i = 0; i < vis.length; r++) {
+        const n = wide && r >= 2 ? 8 : 6;
+        const row = vis.slice(i, i + n);
+        i += n;
         html += '<div class="prow">';
-        for (const v of vis.slice(r * 6, r * 6 + 6)) {
+        for (const v of row) {
           const last = game.lastDiscard && game.lastDiscard.id === v.d.id;
           html += T.tileHTML(v.d.id, { sz: 'pond', side: v.side, dora, cls: (last ? 'last ' : '') + (v.d.tsumogiri ? 'tg' : '') });
         }
