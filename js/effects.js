@@ -123,7 +123,7 @@
       targetEl.classList.add('dopa-hit');
       setTimeout(() => targetEl.classList.remove('dopa-hit'), 900);
       SFX().dopa(1);
-      g.Sound.say('ドパッ', { rate: 1.4, pitch: 1.6 });
+      g.Sound.line(0, 'dopa');
       this.flash('radial-gradient(circle at ' + tc.x + 'px ' + tc.y + 'px, rgba(255,240,120,.9), rgba(255,80,220,.3) 40%, transparent 70%)', 450);
       this.ring(tc.x, tc.y, { color: '#ffe14d', size: 70, scale: 5 });
       this.ring(tc.x, tc.y, { color: '#ff4fd8', size: 70, scale: 7, delay: 90 });
@@ -135,13 +135,13 @@
     },
 
     // ---------- アトミックリーチ ----------
-    async atomic(originEl, open, name) {
+    async atomic(originEl, open, name, pi) {
       const s = this.sc();
       const oc = originEl ? this.center(originEl.getBoundingClientRect()) : this.screenCenter();
       const dark = this.el('fx-dark');
       dark.animate([{ opacity: 0 }, { opacity: 0.9 }], { duration: 300, fill: 'forwards' });
       SFX().atomicCharge();
-      g.Sound.say(open ? 'オープン アトミック リーチ' : 'アトミック リーチ', { rate: 1.1, pitch: 0.8 });
+      g.Sound.line(pi || 0, open ? 'oriichi' : 'riichi');
       const core = this.el('fx-core', { left: oc.x + 'px', top: oc.y + 'px', width: 90 * s + 'px', height: 90 * s + 'px' });
       core.animate([
         { transform: 'translate(-50%,-50%) scale(.1)', opacity: 0.2 },

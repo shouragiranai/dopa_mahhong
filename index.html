@@ -17,8 +17,12 @@
           <div id="c-round">東1局</div>
           <div id="c-honba">0本場 供託0</div>
           <div id="c-wall">残り 70</div>
-          <div id="c-dora"></div>
         </div>
+      </div>
+      <div id="dorapanel">
+        <div class="dp-row"><span class="dp-label">ドラ表示牌</span><div id="dp-ind"></div></div>
+        <div class="dp-row"><span class="dp-label gold">ドラ</span><div id="dp-dora"></div></div>
+        <div class="dp-note">手牌の <b>★</b> がドラ (赤5も)</div>
       </div>
       <div id="hint"></div>
       <div id="actions"></div>
@@ -28,6 +32,7 @@
       </div>
     </div>
   </div>
+  <button id="fsbtn" title="全画面">⛶</button>
   <div id="fx"></div>
   <div id="modal" class="hidden"></div>
 
@@ -43,9 +48,14 @@
         <button class="tbtn" data-mode="tonpu">東風戦</button>
         <button class="tbtn alt" data-mode="hanchan">半荘戦</button>
       </div>
+      <div class="t-voice">
+        <span>あなたの声</span>
+        <label><input type="radio" name="myvoice" value="kawaii" checked> カワボ</label>
+        <label><input type="radio" name="myvoice" value="ikebo"> イケボ</label>
+      </div>
       <div class="t-opts">
         <label><input type="checkbox" id="opt-sfx" checked> 効果音</label>
-        <label><input type="checkbox" id="opt-voice" checked> 音声読み上げ</label>
+        <label><input type="checkbox" id="opt-voice" checked> ボイス</label>
         <label><input type="checkbox" id="opt-fast"> 高速モード</label>
         <label><input type="checkbox" id="opt-nocall"> 鳴きの確認をしない</label>
       </div>

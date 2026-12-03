@@ -144,7 +144,7 @@
       const t = o.type ? id : id >> 2;
       const red = !o.type && isRedId(id);
       if (red) cls.push('red');
-      if (o.dora && o.dora(t)) cls.push('dora');
+      if (o.dora && (o.dora(t) || red)) cls.push('dora');
       inner = tileSVG(t, red);
     }
     const data = o.type || o.back ? '' : ` data-id="${id}"`;

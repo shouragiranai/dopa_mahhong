@@ -10,6 +10,8 @@
     g.Sound.voice = document.getElementById('opt-voice').checked;
     UI.speed = document.getElementById('opt-fast').checked ? 0.5 : 1;
     UI.noCalls = document.getElementById('opt-nocall').checked;
+    g.Sound.myVoice = (document.querySelector('input[name="myvoice"]:checked') || {}).value || 'kawaii';
+    g.Sound.loadVoices();
     const title = document.getElementById('title');
     title.classList.add('out');
     setTimeout(() => title.remove(), 600);
@@ -20,6 +22,14 @@
       UI.toast('エラー: ' + e.message);
     });
   }
+
+  const fs = document.getElementById('fsbtn');
+  const de = document.documentElement;
+  if (!de.requestFullscreen && !de.webkitRequestFullscreen) fs.style.display = 'none';
+  fs.addEventListener('click', () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+  });
 
   document.querySelectorAll('#title .tbtn').forEach((b) => {
     b.addEventListener('click', () => start(b.dataset.mode === 'hanchan'));

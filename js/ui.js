@@ -47,7 +47,9 @@
     },
 
     fit() {
-      const W = 1280, Hh = 960;
+      const portrait = innerHeight > innerWidth * 1.1;
+      document.body.classList.toggle('portrait', portrait);
+      const W = portrait ? 960 : 1280, Hh = portrait ? 1300 : 960;
       this.scale = Math.min(innerWidth / W, innerHeight / Hh);
       const st = $('#stage');
       st.style.transform = `scale(${this.scale})`;
@@ -83,11 +85,12 @@
       $('#c-round').textContent = game.roundLabel();
       $('#c-honba').textContent = `${game.honba}本場  供託${game.sticks}`;
       $('#c-wall').textContent = `残り ${game.wall.length}`;
-      let dh = '';
+      let ind = '';
       for (let k = 0; k < 5; k++) {
-        dh += k < game.doraInd.length ? T.tileHTML(game.doraInd[k], { sz: 'ind' }) : T.tileHTML(0, { sz: 'ind', back: true });
+        ind += k < game.doraInd.length ? T.tileHTML(game.doraInd[k], { sz: 'dp' }) : T.tileHTML(0, { sz: 'dp', back: true });
       }
-      $('#c-dora').innerHTML = dh;
+      $('#dp-ind').innerHTML = ind;
+      $('#dp-dora').innerHTML = game.doraInd.map((id) => T.tileHTML(T.doraFromIndicator(T.tType(id)), { sz: 'dp', type: true, cls: 'dora-glow' })).join('');
       this.renderMyHand(game);
     },
 
@@ -290,14 +293,14 @@
 
     async atomicRiichi(game, pi, open) {
       this.render(game);
-      await FX.atomic(this.lastPondEl(pi), open, game.players[pi].name);
+      await FX.atomic(this.lastPondEl(pi), open, game.players[pi].name, pi);
       this.render(game);
     },
 
     async onCall(game, pi, type, info) {
       const names = { pon: 'ポン', chi: 'チー', minkan: 'カン', ankan: 'カン', kakan: 'カン' };
       Snd.SFX.call();
-      Snd.say(names[type]);
+      Snd.line(pi, type === 'pon' || type === 'chi' ? type : 'kan');
       this.render(game);
       FX.callout(names[type], this.seatHandRect(pi), 'c-' + type);
       if (pi === 0 && info && info.shape) {
@@ -319,7 +322,7 @@
       const shape = shapeMap[w.result.wait] || null;
       const big = w.result.base >= 2000;
       if (w.tsumo) {
-        Snd.say('ツモ', { pitch: 1.4 });
+        Snd.line(w.who, 'tsumo');
         let rect;
         if (w.who === 0) {
           const el = $(`#myhand .tile[data-id="${w.tile}"]`);
@@ -329,7 +332,7 @@
         await FX.tsumoStar(w.tile, rect, { big, shape });
         if (shape) Snd.SFX.dopa(2);
       } else {
-        Snd.say('ロン', { pitch: 1.2 });
+        Snd.line(w.who, 'ron');
         await FX.ron(this.lastPondEl(w.from), this.seatHandRect(w.who), w.tile, { big, shape });
         if (shape) Snd.SFX.dopa(2);
       }
@@ -529,7 +532,7 @@
           FX.burst(rc.left + rc.width / 2, rc.top + rc.height / 2, { n: 24 + lv * 14, spread: 200 + lv * 60, size: 10 });
           FX.shake(4 + lv * 3, 400);
         }
-        Snd.say(label);
+        Snd.line(e.who, r.yakuman ? 'yakuman' : { 満貫: 'mangan', 跳満: 'haneman', 倍満: 'baiman', 三倍満: 'sanbaiman', 数え役満: 'kazoe' }[label]);
       }
       m.querySelector('.r-scores').classList.add('show');
       nextBtn.classList.add('show');
@@ -540,7 +543,7 @@
     async showDraw(game, info) {
       const sp = this.speed;
       Snd.SFX.draw_game();
-      Snd.say(info.kind);
+      if (info.kind === '流局') Snd.line(0, 'ryuukyoku');
       let body = '';
       if (info.tenpai) {
         body = '<div class="d-list">' + game.players.map((p, i) => {

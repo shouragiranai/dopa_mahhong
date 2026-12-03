@@ -232,29 +232,37 @@
     },
   };
 
-  let jaVoice = null;
-  function pickVoice() {
-    if (!g.speechSynthesis) return;
-    const vs = g.speechSynthesis.getVoices();
-    jaVoice = vs.find((v) => /ja/i.test(v.lang)) || null;
+  // ---------- キャラボイス (事前生成した音声ファイル) ----------
+  const VOICE_KEYS = ['riichi', 'oriichi', 'tsumo', 'ron', 'pon', 'chi', 'kan', 'dopa',
+    'mangan', 'haneman', 'baiman', 'sanbaiman', 'yakuman', 'kazoe', 'ryuukyoku'];
+  // 席 → ボイス (0 = あなた: タイトルで選択)
+  const CPU_VOICE = { 1: 'dopami', 2: 'neon', 3: 'giga' };
+  S.myVoice = 'kawaii';
+  const cache = {};
+  function profileOf(pi) { return pi === 0 ? S.myVoice : CPU_VOICE[pi]; }
+  function audioFor(profile, key) {
+    const k = profile + '_' + key;
+    if (!cache[k]) {
+      const a = new Audio('voice/' + k + '.mp3');
+      a.preload = 'auto';
+      cache[k] = a;
+    }
+    return cache[k];
   }
-  if (g.speechSynthesis) {
-    pickVoice();
-    g.speechSynthesis.onvoiceschanged = pickVoice;
+  function loadVoices() {
+    for (const pr of [S.myVoice, 'dopami', 'neon', 'giga']) for (const k of VOICE_KEYS) audioFor(pr, k);
   }
-  function say(text, opts) {
-    if (!S.voice || !g.speechSynthesis || !g.SpeechSynthesisUtterance) return;
+  /** pi: 席番号, key: セリフ */
+  function line(pi, key) {
+    if (!S.voice || VOICE_KEYS.indexOf(key) < 0) return;
     try {
-      const u = new g.SpeechSynthesisUtterance(text);
-      u.lang = 'ja-JP';
-      if (jaVoice) u.voice = jaVoice;
-      u.rate = (opts && opts.rate) || 1.25;
-      u.pitch = (opts && opts.pitch) || 1.3;
-      u.volume = 1;
-      g.speechSynthesis.cancel();
-      g.speechSynthesis.speak(u);
+      const a = audioFor(profileOf(pi), key).cloneNode();
+      a.volume = 1;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
     } catch (e) { /* ignore */ }
   }
+  function say() { /* 旧: 合成音声は廃止 */ }
 
-  g.Sound = Object.assign(S, { init, SFX, say });
+  g.Sound = Object.assign(S, { init, SFX, say, line, loadVoices, VOICE_KEYS });
 })(typeof window !== 'undefined' ? window : globalThis);
