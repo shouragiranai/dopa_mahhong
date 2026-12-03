@@ -262,7 +262,7 @@
 
   // ---------- キャラボイス (事前生成した音声ファイル) ----------
   const VOICE_KEYS = ['riichi', 'oriichi', 'tsumo', 'ron', 'pon', 'chi', 'kan', 'dopa',
-    'mangan', 'haneman', 'baiman', 'sanbaiman', 'yakuman', 'kazoe', 'ryuukyoku'];
+    'mangan', 'haneman', 'baiman', 'sanbaiman', 'yakuman', 'kazoe', 'ryuukyoku', 'nuki'];
   // 席 → ボイス (0 = あなた: タイトルで選択)
   const CPU_VOICE = { 1: 'dopami', 2: 'neon', 3: 'giga' };
   S.myVoice = 'kawaii';

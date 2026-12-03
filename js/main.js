@@ -4,7 +4,7 @@
   const UI = g.UI;
   UI.init();
 
-  function start(hanchan) {
+  function start(hanchan, sanma) {
     g.Sound.init();
     g.Sound.enabled = document.getElementById('opt-sfx').checked;
     g.Sound.voice = document.getElementById('opt-voice').checked;
@@ -17,7 +17,7 @@
     title.classList.add('out');
     document.body.classList.add('playing');
     setTimeout(() => title.remove(), 600);
-    const game = new g.Game(UI, { hanchan });
+    const game = new g.Game(UI, { hanchan, sanma });
     g.currentGame = game;
     game.run().catch((e) => {
       console.error(e);
@@ -45,7 +45,7 @@
   });
 
   document.querySelectorAll('#title .tbtn').forEach((b) => {
-    b.addEventListener('click', () => start(b.dataset.mode === 'hanchan'));
+    b.addEventListener('click', () => start(b.dataset.mode === 'hanchan', !!b.dataset.sanma));
   });
 
   // テスト用: ?demo=dopa|atomic|tsumo|ron で演出だけ確認

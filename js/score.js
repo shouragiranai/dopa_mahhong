@@ -87,10 +87,14 @@
       const d = T.doraFromIndicator(ind);
       return a + allTypes.filter((t) => t === d).length;
     }, 0);
+    // 抜きドラ: 抜いた北1枚につき1翻。北がドラ/裏ドラならその分も乗る
+    const nuki = ctx.nuki || 0;
+    const northHits = (inds) => inds.filter((ind) => T.doraFromIndicator(ind) === 30).length * nuki;
     return {
-      dora: count(ctx.doraInd || []),
-      ura: ctx.riichi ? count(ctx.uraInd || []) : 0,
+      dora: count(ctx.doraInd || []) + northHits(ctx.doraInd || []),
+      ura: ctx.riichi ? count(ctx.uraInd || []) + northHits(ctx.uraInd || []) : 0,
       aka: allIds.filter(T.isRedId).length,
+      nuki,
     };
   }
 
@@ -108,7 +112,8 @@
     if (d.dora) list.push(Y('ドラ', d.dora, 0, { dora: true }));
     if (d.aka) list.push(Y('赤ドラ', d.aka, 0, { dora: true }));
     if (d.ura) list.push(Y('裏ドラ', d.ura, 0, { dora: true }));
-    const han = hanNoDora + d.dora + d.aka + d.ura;
+    if (d.nuki) list.push(Y('抜きドラ', d.nuki, 0, { dora: true }));
+    const han = hanNoDora + d.dora + d.aka + d.ura + (d.nuki || 0);
     const r = { yaku: list, yakuman: 0, han, fu, base: calcBase(han, fu), form, wait: info.wait };
     r.label = rankLabel(r);
     return r;
@@ -330,7 +335,16 @@
   }
 
   /** 支払い計算 */
-  function payment(base, isDealer, isTsumo) {
+  function payment(base, isDealer, isTsumo, sanma) {
+    if (isTsumo && sanma) {
+      // 三麻ツモ損なし: 北家の分を2人で折半
+      if (isDealer) {
+        const each = ceil100(base * 3);
+        return { dealer: each, child: each, total: each * 2, text: `${each}オール` };
+      }
+      const d = ceil100(base * 2.5), ch = ceil100(base * 1.5);
+      return { dealer: d, child: ch, total: d + ch, text: `${ch}/${d}` };
+    }
     if (isTsumo) {
       if (isDealer) {
         const each = ceil100(base * 2);

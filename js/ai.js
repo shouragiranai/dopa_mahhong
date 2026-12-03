@@ -15,6 +15,9 @@
       }
     }
     for (const id of game.doraInd) v[T.tType(id)]++;
+    for (const p of game.players) for (const id of p.nuki || []) v[30]++;
+    // 三麻は2-8萬が存在しない
+    if (game.sanma) for (let t = 1; t <= 7; t++) v[t] = 4;
     return v;
   }
 
@@ -111,6 +114,11 @@
   function turnAction(game, pi, o) {
     const p = game.players[pi];
     if (o.tsumo) return { type: 'tsumo' };
+    if (o.nuki) {
+      // 国士を狙っている時以外は北を抜く
+      const c0 = H.toCounts(p.hand.map(T.tType));
+      if (p.riichi || p.melds.length || H.shantenKokushi(c0) > 2) return { type: 'nuki' };
+    }
     if (o.kyushu) {
       const c = H.toCounts(p.hand.map(T.tType));
       if (H.shantenKokushi(c) > 3) return { type: 'kyushu' };

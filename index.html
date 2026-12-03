@@ -35,8 +35,9 @@
   </div>
   <button id="fsbtn" title="全画面">⛶</button>
   <div id="toggles">
-    <button id="tg-nocall" class="tg">鳴きなし</button>
-    <button id="tg-autowin" class="tg">自動和了</button>
+    <button id="tg-nocall" class="tgl">鳴きなし</button>
+    <button id="tg-autowin" class="tgl">自動和了</button>
+    <button id="tg-nuki" class="tgl">自動北抜き</button>
   </div>
   <div id="fx"></div>
   <div id="modal" class="hidden"></div>
@@ -53,6 +54,10 @@
         <button class="tbtn" data-mode="tonpu">東風戦</button>
         <button class="tbtn alt" data-mode="hanchan">半荘戦</button>
       </div>
+      <div class="t-modes sanma">
+        <button class="tbtn san" data-mode="tonpu" data-sanma="1">三麻 東風</button>
+        <button class="tbtn san alt" data-mode="hanchan" data-sanma="1">三麻 半荘</button>
+      </div>
       <div class="t-voice">
         <span>あなたの声</span>
         <label><input type="radio" name="myvoice" value="kawaii" checked> カワボ</label>
@@ -68,6 +73,7 @@
         <summary>ルール・ローカル役一覧</summary>
         <div class="rules-body">
           <p><b>基本:</b> 25000点持ち / 赤ドラ3枚 / 喰いタン・後付けあり / 一発・裏ドラ・カンドラあり / ダブロンあり(三家和は流局) / 30000点未満なら延長 / 飛びあり / オーラス親トップ和了止め</p>
+          <p><b>三麻:</b> 35000点持ち40000点返し / 2〜8萬なし / チーなし / 北は抜きドラ (1枚1翻、嶺上牌を補充。自動北抜きあり) / ツモ損なし / ノーテン罰符2000点 / 1萬表示なら9萬がドラ</p>
           <p><b>途中流局:</b> 九種九牌・四風連打・四家立直・四開槓・三家和 / 流し満貫あり</p>
           <p><b>オープンリーチ (2翻):</b> 手牌を公開してリーチ。リーチしていない人がオープンリーチに放銃すると<b>役満</b>。</p>
           <p><b>ローカル役:</b></p>

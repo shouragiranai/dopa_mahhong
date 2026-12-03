@@ -13,6 +13,7 @@
     game: null,
     pending: null,
     hoverId: null,
+    autoNuki: true,
     selId: null,
 
     speedFactor() { return this.speed; },
@@ -41,6 +42,13 @@
         const pend = this.pending;
         if (this.noCalls && pend && pend.kind === 'call' && !pend.opts.ron) pend.resolve({ type: 'skip' });
       });
+      $('#tg-nuki').addEventListener('click', () => {
+        this.autoNuki = !this.autoNuki;
+        Snd.SFX.click();
+        this.syncToggles();
+        const pend = this.pending;
+        if (this.autoNuki && pend && pend.kind === 'turn' && pend.opts.nuki && !pend.opts.tsumo) pend.resolve({ type: 'nuki' });
+      });
       $('#tg-autowin').addEventListener('click', () => {
         this.autoTsumo = this.autoRon = !this.autoRon;
         Snd.SFX.click();
@@ -67,6 +75,7 @@
     syncToggles() {
       $('#tg-nocall').classList.toggle('on', !!this.noCalls);
       $('#tg-autowin').classList.toggle('on', !!this.autoRon);
+      $('#tg-nuki').classList.toggle('on', !!this.autoNuki);
     },
 
     fit() {
@@ -111,12 +120,18 @@
       return (t) => ds.includes(t);
     },
 
+    /** プレイヤー番号 → 画面上の席 (三麻は対面が空席: 自分/下家/上家) */
+    vs(pi) {
+      return this.game && this.game.sanma ? [0, 1, 3][pi] : pi;
+    },
+
     render(game) {
       this.game = game;
+      document.body.classList.toggle('sanma', !!game.sanma);
       const dora = this.doraFn(game);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < game.players.length; i++) {
         const p = game.players[i];
-        const seat = $(`.seat[data-p="${i}"]`);
+        const seat = $(`.seat[data-p="${this.vs(i)}"]`);
         seat.querySelector('.pond').innerHTML = this.pondHTML(p, game, dora);
         seat.querySelector('.stick').className = 'stick' + (p.riichi ? ' on' : '');
         seat.querySelector('.swind').textContent = WIND[game.seatWind(i)];
@@ -153,7 +168,7 @@
         const ws = this.owCache[i];
         if (!ws) return;
         const tiles = ws.map((t) => `<span class="owt">${T.tileHTML(t, { sz: 'ow', type: true })}<b>残${this.remaining(game, t)}</b></span>`).join('');
-        html += `<div class="owait s${i}"><div class="owl">${p.name}<span>オープン待ち</span></div><div class="owtiles">${tiles}</div></div>`;
+        html += `<div class="owait s${this.vs(i)}"><div class="owl">${p.name}<span>オープン待ち</span></div><div class="owtiles">${tiles}</div></div>`;
       });
       $('#owaits').innerHTML = html;
     },
@@ -198,7 +213,9 @@
     },
 
     meldsHTML(p, sz, dora) {
-      return p.melds.map((m) => {
+      // 抜きドラ (北) は鳴き牌の横に並べる
+      const nuki = p.nuki && p.nuki.length ? `<div class="meld nuki">${p.nuki.map((id) => T.tileHTML(id, { sz, dora })).join('')}</div>` : '';
+      return nuki + p.melds.map((m) => {
         let h = '<div class="meld">';
         if (m.type === 'ankan') {
           const ids = m.tiles;
@@ -309,11 +326,11 @@
 
     seatHandRect(pi) {
       if (pi === 0) return $('#myhand').getBoundingClientRect();
-      const el = $(`.seat[data-p="${pi}"] .ohand`);
+      const el = $(`.seat[data-p="${this.vs(pi)}"] .ohand`);
       return el.getBoundingClientRect();
     },
     lastPondEl(pi) {
-      const els = document.querySelectorAll(`.seat[data-p="${pi}"] .pond .tile`);
+      const els = document.querySelectorAll(`.seat[data-p="${this.vs(pi)}"] .pond .tile`);
       return els[els.length - 1] || null;
     },
 
@@ -366,6 +383,14 @@
       this.render(game);
       await FX.atomic(this.lastPondEl(pi), open, game.players[pi].name, pi);
       this.render(game);
+    },
+
+    async onNuki(game, pi) {
+      Snd.SFX.call();
+      Snd.line(pi, 'nuki');
+      this.render(game);
+      FX.callout('北', this.seatHandRect(pi), 'c-pon');
+      await new Promise((r) => setTimeout(r, 450 * this.speed));
     },
 
     async onCall(game, pi, type, info) {
@@ -442,7 +467,13 @@
         };
         this.pending = { kind: 'turn', opts: o, resolve: done, riichiMode: null };
         const p = game.players[0];
-        if (o.riichiLocked && !o.tsumo && !o.kans.length) {
+        // 北は自動で抜く (和了れる時は和了を優先して手動)
+        if (o.nuki && this.autoNuki && !o.tsumo) {
+          this.render(game);
+          setTimeout(() => done({ type: 'nuki' }), 250 * this.speed);
+          return;
+        }
+        if (o.riichiLocked && !o.tsumo && !o.kans.length && !o.nuki) {
           this.render(game);
           setTimeout(() => done({ type: 'discard', id: o.drawn }), 450 * this.speed);
           return;
@@ -463,6 +494,7 @@
         return;
       }
       if (o.tsumo) this.btn('ツモ', 'tsumo', () => pend.resolve({ type: 'tsumo' }));
+      if (o.nuki) this.btn('北', 'kan', () => pend.resolve({ type: 'nuki' }), '北 抜き');
       if (o.riichi.size && !o.riichiLocked) {
         this.btn('リーチ', 'riichi', () => { pend.riichiMode = 'normal'; this.selId = null; this.setTurnButtons(game, o); this.render(game); });
         this.btn('オープンリーチ', 'oriichi', () => { pend.riichiMode = 'open'; this.selId = null; this.setTurnButtons(game, o); this.render(game); });

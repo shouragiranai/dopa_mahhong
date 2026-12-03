@@ -455,10 +455,18 @@ body.wide .owait.s1 { top: 284px; }
 /* ---------- 鳴きなし / 自動和了 トグル ---------- */
 #toggles { position: fixed; right: 56px; top: 8px; z-index: 55; display: none; gap: 6px; }
 body.playing #toggles { display: flex; }
-.tg {
+.tgl {
   height: 40px; padding: 0 12px; border-radius: 10px; border: 0; cursor: pointer; font-size: 15px; font-weight: 900;
   color: rgba(255, 255, 255, .6); background: rgba(30, 8, 60, .75); box-shadow: 0 0 0 1px rgba(255, 255, 255, .3);
 }
-.tg::before { content: '○ '; }
-.tg.on { color: #fff; background: linear-gradient(180deg, #ff4fae, #b0156b); box-shadow: 0 0 0 1px #ffb3e0, 0 0 14px rgba(255, 47, 180, .8); }
-.tg.on::before { content: '● '; }
+.tgl::before { content: '○ '; }
+.tgl.on { color: #fff; background: linear-gradient(180deg, #ff4fae, #b0156b); box-shadow: 0 0 0 1px #ffb3e0, 0 0 14px rgba(255, 47, 180, .8); }
+.tgl.on::before { content: '● '; }
+/* ---------- 三麻 ---------- */
+body.sanma .seat[data-p="2"] { display: none; }
+#tg-nuki { display: none; }
+body.sanma #tg-nuki { display: block; }
+.t-modes.sanma { margin-top: 14px; }
+.tbtn.san { font-size: 22px; padding: 12px 26px; background: linear-gradient(180deg, #ffd23f, #e07a00); box-shadow: 0 6px 0 #6b3a00, 0 0 26px rgba(255, 190, 40, .8); color: #2a1300; }
+.tbtn.san.alt { background: linear-gradient(180deg, #b98bff, #6a2fd8); box-shadow: 0 6px 0 #2e0f6b, 0 0 26px rgba(160, 100, 255, .8); color: #fff; }
+.meld.nuki { padding: 2px 4px 0; border-radius: 6px; background: rgba(255, 210, 63, .18); box-shadow: 0 0 0 1px rgba(255, 210, 63, .7); }

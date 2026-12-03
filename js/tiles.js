@@ -24,6 +24,9 @@
   const numOf = (t) => (t < 27 ? (t % 9) + 1 : 0);
 
   function doraFromIndicator(t) {
+    // 三麻は萬子が1と9だけなので 1萬→9萬, 9萬→1萬
+    if (g.Tiles && g.Tiles.sanma && t === 0) return 8;
+    if (g.Tiles && g.Tiles.sanma && t === 8) return 0;
     if (t < 27) return Math.floor(t / 9) * 9 + ((t % 9) + 1) % 9;
     if (t <= 30) return 27 + ((t - 27 + 1) % 4);
     return 31 + ((t - 31 + 1) % 3);
