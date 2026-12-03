@@ -31,6 +31,14 @@
     else (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
   });
 
+  // 声の試聴
+  document.querySelectorAll('input[name="myvoice"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      g.Sound.myVoice = r.value;
+      g.Sound.line(0, 'ron');
+    });
+  });
+
   document.querySelectorAll('#title .tbtn').forEach((b) => {
     b.addEventListener('click', () => start(b.dataset.mode === 'hanchan'));
   });
