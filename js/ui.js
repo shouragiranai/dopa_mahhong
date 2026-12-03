@@ -117,7 +117,23 @@
       }
       $('#dp-ind').innerHTML = ind;
       $('#dp-dora').innerHTML = game.doraInd.map((id) => T.tileHTML(T.doraFromIndicator(T.tType(id)), { sz: 'dp', type: true, cls: 'dora-glow' })).join('');
+      this.renderOpenWaits(game);
       this.renderMyHand(game);
+    },
+
+    // オープンリーチの待ちを大きく表示
+    renderOpenWaits(game) {
+      this.owCache = this.owCache || {};
+      let html = '';
+      game.players.forEach((p, i) => {
+        if (!(p.openRiichi && (p.riichi || p.riichiPending))) { delete this.owCache[i]; return; }
+        if (p.hand.length % 3 === 1) this.owCache[i] = H.waits(countsOf(p.hand), p.melds.length);
+        const ws = this.owCache[i];
+        if (!ws) return;
+        const tiles = ws.map((t) => `<span class="owt">${T.tileHTML(t, { sz: 'ow', type: true })}<b>残${this.remaining(game, t)}</b></span>`).join('');
+        html += `<div class="owait s${i}"><div class="owl">${p.name}<span>オープン待ち</span></div><div class="owtiles">${tiles}</div></div>`;
+      });
+      $('#owaits').innerHTML = html;
     },
 
     pondHTML(p, game, dora) {

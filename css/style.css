@@ -415,3 +415,40 @@ body.wide .ohand { top: 884px; }
 .sz-dw { --w: 34px; --h: 46px; --th: 4px; }
 .dwait { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 8px; border-radius: 10px; background: rgba(47, 247, 255, .12); box-shadow: 0 0 0 1px rgba(47, 247, 255, .45); }
 .dwl { color: var(--gold); font-size: 15px; margin-right: 4px; }
+/* ---------- オープンリーチの待ち ---------- */
+#owaits { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.owait {
+  position: absolute; padding: 8px 12px 10px; border-radius: 14px; max-width: 300px;
+  background: rgba(40, 6, 40, .9); box-shadow: 0 0 0 2px #ff5f7e, 0 0 22px rgba(255, 47, 110, .65);
+  animation: owpulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes owpulse { to { box-shadow: 0 0 0 2px #ffd23f, 0 0 30px rgba(255, 160, 0, .8); } }
+.owl { font-weight: 900; font-size: 16px; margin-bottom: 6px; display: flex; gap: 8px; align-items: baseline; }
+.owl span { color: #ff8aa0; font-size: 14px; }
+.owtiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.owt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.owt b { font-size: 14px; color: var(--gold); }
+.sz-ow { --w: 40px; --h: 55px; --th: 4px; }
+/* 通常 (1280x960): 卓の左右の余白 */
+.owait.s1 { right: 8px; top: 300px; }
+.owait.s2 { right: 8px; top: 60px; }
+.owait.s3 { left: 8px; top: 300px; }
+.owait.s0 { right: 8px; top: 540px; }
+body.portrait .owait.s1 { right: 8px; top: 700px; }
+body.portrait .owait.s2 { right: 8px; top: 60px; }
+body.portrait .owait.s3 { left: 8px; top: 700px; }
+body.portrait .owait.s0 { left: 8px; top: 300px; }
+/* 横長: 卓の外の左右の列に大きく */
+body.wide .owait { max-width: 340px; padding: 10px 14px 12px; }
+body.wide .owl { font-size: 20px; }
+body.wide .owl span { font-size: 17px; }
+body.wide .owt b { font-size: 17px; }
+body.wide .sz-ow { --w: 58px; --h: 80px; --th: 6px; }
+body.wide .owait.s2 { left: auto; right: 16px; top: 76px; }
+body.wide .owait.s1 { left: auto; right: 16px; top: 250px; }
+body.wide .owait.s3 { right: auto; left: 16px; top: 330px; }
+body.wide .owait.s0 { right: auto; left: 16px; top: auto; bottom: 190px; }
+body.wide .owait.s2 { top: 104px; }
+body.wide .owait.s1 { top: 284px; }
+#actions { z-index: 5; }
+#stage:has(#actions .abtn) .owait.s1, #stage:has(#actions .abtn) .owait.s0 { opacity: .25; }
