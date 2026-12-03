@@ -1,0 +1,216 @@
+/* 手牌解析: 和了判定, 分解, 向聴数, 待ち */
+(function (g) {
+  'use strict';
+  const T = g.Tiles;
+
+  function toCounts(types) {
+    const c = new Array(34).fill(0);
+    for (const t of types) c[t]++;
+    return c;
+  }
+  const sum = (c) => c.reduce((a, b) => a + b, 0);
+
+  function isKokushi(c) {
+    if (sum(c) !== 14) return false;
+    let pair = false;
+    for (let t = 0; t < 34; t++) {
+      const y = T.isYaochu(t);
+      if (!y && c[t] > 0) return false;
+      if (y) {
+        if (c[t] === 0 || c[t] > 2) return false;
+        if (c[t] === 2) {
+          if (pair) return false;
+          pair = true;
+        }
+      }
+    }
+    return pair;
+  }
+
+  function isChiitoi(c) {
+    if (sum(c) !== 14) return false;
+    let pairs = 0;
+    for (let t = 0; t < 34; t++) {
+      if (c[t] === 2) pairs++;
+      else if (c[t] !== 0) return false;
+    }
+    return pairs === 7;
+  }
+
+  function extract(c, i, ms, res, pair) {
+    while (i < 34 && c[i] === 0) i++;
+    if (i === 34) {
+      res.push({ pair, mentsu: ms.slice() });
+      return;
+    }
+    if (c[i] >= 3) {
+      c[i] -= 3;
+      ms.push({ kind: 'koutsu', t: i });
+      extract(c, i, ms, res, pair);
+      ms.pop();
+      c[i] += 3;
+    }
+    if (i < 27 && i % 9 <= 6 && c[i + 1] > 0 && c[i + 2] > 0) {
+      c[i]--; c[i + 1]--; c[i + 2]--;
+      ms.push({ kind: 'shuntsu', t: i });
+      extract(c, i, ms, res, pair);
+      ms.pop();
+      c[i]++; c[i + 1]++; c[i + 2]++;
+    }
+  }
+
+  /** 標準形 (n面子1雀頭) の全分解 */
+  function decompose(counts) {
+    const res = [];
+    if (sum(counts) % 3 !== 2) return res;
+    const c = counts.slice();
+    for (let p = 0; p < 34; p++) {
+      if (c[p] >= 2) {
+        c[p] -= 2;
+        extract(c, 0, [], res, p);
+        c[p] += 2;
+      }
+    }
+    // 重複除去
+    const seen = new Set();
+    return res.filter((d) => {
+      const k = d.pair + '|' + d.mentsu.map((m) => m.kind[0] + m.t).sort().join(',');
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function hasStandard(c) {
+    if (sum(c) % 3 !== 2) return false;
+    const cc = c.slice();
+    for (let p = 0; p < 34; p++) {
+      if (cc[p] >= 2) {
+        cc[p] -= 2;
+        const r = [];
+        extract(cc, 0, [], r, p);
+        cc[p] += 2;
+        if (r.length) return true;
+      }
+    }
+    return false;
+  }
+
+  function isAgari(c, meldCount) {
+    if (hasStandard(c)) return true;
+    if (meldCount === 0 && (isChiitoi(c) || isKokushi(c))) return true;
+    return false;
+  }
+
+  // ---------- 向聴数 ----------
+  // 1つの色(数牌9種 or 字牌7種)で取りうる (面子, 塔子, 雀頭) の組をメモ化して列挙
+  const groupMemo = new Map();
+  function groupOptions(arr, isHonor) {
+    const key = (isHonor ? 'z' : 'n') + arr.join('');
+    let res = groupMemo.get(key);
+    if (res) return res;
+    const c = arr.slice();
+    const n = c.length;
+    const set = new Set();
+    (function dfs(i, m, t, p) {
+      while (i < n && c[i] === 0) i++;
+      if (i >= n) { set.add(m * 100 + t * 10 + p); return; }
+      if (c[i] >= 3) { c[i] -= 3; dfs(i, m + 1, t, p); c[i] += 3; }
+      if (!isHonor && i <= 6 && c[i + 1] && c[i + 2]) {
+        c[i]--; c[i + 1]--; c[i + 2]--; dfs(i, m + 1, t, p); c[i]++; c[i + 1]++; c[i + 2]++;
+      }
+      if (c[i] >= 2) {
+        c[i] -= 2;
+        if (!p) dfs(i, m, t, 1);
+        dfs(i, m, t + 1, p);
+        c[i] += 2;
+      }
+      if (!isHonor && i <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; dfs(i, m, t + 1, p); c[i]++; c[i + 1]++; }
+      if (!isHonor && i <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; dfs(i, m, t + 1, p); c[i]++; c[i + 2]++; }
+      c[i]--; dfs(i, m, t, p); c[i]++;
+    })(0, 0, 0, 0);
+    // 支配される組を除去
+    const all = [...set].map((v) => [Math.floor(v / 100), Math.floor(v / 10) % 10, v % 10]);
+    res = all.filter((a) => !all.some((b) => b !== a && b[2] === a[2] && b[0] >= a[0] && b[1] >= a[1] &&
+      (b[0] > a[0] || b[1] > a[1])));
+    if (groupMemo.size > 200000) groupMemo.clear();
+    groupMemo.set(key, res);
+    return res;
+  }
+
+  function shantenNormal(counts, meldCount) {
+    const need = 4 - meldCount;
+    const groups = [
+      groupOptions(counts.slice(0, 9), false),
+      groupOptions(counts.slice(9, 18), false),
+      groupOptions(counts.slice(18, 27), false),
+      groupOptions(counts.slice(27, 34), true),
+    ];
+    let min = 8;
+    for (const a of groups[0]) for (const b of groups[1]) for (const c of groups[2]) for (const d of groups[3]) {
+      const p = a[2] + b[2] + c[2] + d[2];
+      if (p > 1) continue;
+      const m = a[0] + b[0] + c[0] + d[0];
+      let t = a[1] + b[1] + c[1] + d[1];
+      let mm = m;
+      if (mm > need) mm = need;
+      if (mm + t > need) t = need - mm;
+      const s = 2 * (need - mm) - t - p;
+      if (s < min) min = s;
+    }
+    return min;
+  }
+
+  function shantenChiitoi(c) {
+    let pairs = 0, kinds = 0;
+    for (let t = 0; t < 34; t++) {
+      if (c[t] >= 1) kinds++;
+      if (c[t] >= 2) pairs++;
+    }
+    return 6 - pairs + Math.max(0, 7 - kinds);
+  }
+
+  function shantenKokushi(c) {
+    let kinds = 0, pair = 0;
+    for (const t of T.YAOCHU) {
+      if (c[t] >= 1) kinds++;
+      if (c[t] >= 2) pair = 1;
+    }
+    return 13 - kinds - pair;
+  }
+
+  function shanten(c, meldCount) {
+    let s = shantenNormal(c, meldCount);
+    if (meldCount === 0) {
+      s = Math.min(s, shantenChiitoi(c), shantenKokushi(c));
+    }
+    return s;
+  }
+
+  /** 13枚系 (3n+1) の待ち牌種 */
+  function waits(c, meldCount) {
+    const res = [];
+    for (let t = 0; t < 34; t++) {
+      if (c[t] >= 4) continue;
+      c[t]++;
+      if (isAgari(c, meldCount)) res.push(t);
+      c[t]--;
+    }
+    return res;
+  }
+
+  /** ツモった牌がカンチャン/ペンチャンを埋めたか */
+  function fillShape(c13, w) {
+    if (w >= 27) return null;
+    const n = w % 9;
+    if (n === 2 && c13[w - 1] > 0 && c13[w - 2] > 0) return 'ペンチャン';
+    if (n === 6 && c13[w + 1] > 0 && c13[w + 2] > 0) return 'ペンチャン';
+    if (n >= 1 && n <= 7 && c13[w - 1] > 0 && c13[w + 1] > 0) return 'カンチャン';
+    return null;
+  }
+
+  g.Hand = {
+    toCounts, sum, isKokushi, isChiitoi, decompose, hasStandard, isAgari,
+    shanten, shantenNormal, shantenChiitoi, shantenKokushi, waits, fillShape,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

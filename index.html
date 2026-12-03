@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>ドパ雀 DOPAMINE MAHJONG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div id="table">
+        <div id="center">
+          <div id="c-round">東1局</div>
+          <div id="c-honba">0本場 供託0</div>
+          <div id="c-wall">残り 70</div>
+          <div id="c-dora"></div>
+        </div>
+      </div>
+      <div id="hint"></div>
+      <div id="actions"></div>
+      <div id="mybar">
+        <div id="myhand"></div>
+        <div id="mymelds"></div>
+      </div>
+    </div>
+  </div>
+  <div id="fx"></div>
+  <div id="modal" class="hidden"></div>
+
+  <div id="title">
+    <div class="t-bg"></div>
+    <div class="t-inner">
+      <div class="t-logo">
+        <span class="l1">ドパ雀</span>
+        <span class="l2">DOPAMINE MAHJONG</span>
+      </div>
+      <div class="t-tagline">カンチャン・ペンチャンで脳汁ドパドパ。リーチは全部アトミック。</div>
+      <div class="t-modes">
+        <button class="tbtn" data-mode="tonpu">東風戦</button>
+        <button class="tbtn alt" data-mode="hanchan">半荘戦</button>
+      </div>
+      <div class="t-opts">
+        <label><input type="checkbox" id="opt-sfx" checked> 効果音</label>
+        <label><input type="checkbox" id="opt-voice" checked> 音声読み上げ</label>
+        <label><input type="checkbox" id="opt-fast"> 高速モード</label>
+        <label><input type="checkbox" id="opt-nocall"> 鳴きの確認をしない</label>
+      </div>
+      <details class="t-rules">
+        <summary>ルール・ローカル役一覧</summary>
+        <div class="rules-body">
+          <p><b>基本:</b> 25000点持ち / 赤ドラ3枚 / 喰いタン・後付けあり / 一発・裏ドラ・カンドラあり / ダブロンあり(三家和は流局) / 30000点未満なら延長 / 飛びあり / オーラス親トップ和了止め</p>
+          <p><b>途中流局:</b> 九種九牌・四風連打・四家立直・四開槓・三家和 / 流し満貫あり</p>
+          <p><b>オープンリーチ (2翻):</b> 手牌を公開してリーチ。リーチしていない人がオープンリーチに放銃すると<b>役満</b>。</p>
+          <p><b>ローカル役:</b></p>
+          <ul>
+            <li>燕返し (1翻) — リーチ宣言牌でロン</li>
+            <li>槓振り (1翻) — カンした人の直後の打牌でロン</li>
+            <li>十二落抬 (1翻) — 4副露の裸単騎</li>
+            <li>五門斉 (2翻) — 萬・筒・索・風・三元を全部使う</li>
+            <li>三連刻 (2翻) — 同じ色で連続した刻子3つ</li>
+            <li>一色三順 (3翻/鳴き2翻) — 同じ順子3つ</li>
+            <li>人和 (5翻) — 親の第一打牌より前にロン</li>
+            <li>石の上にも三年 (役満) — ダブルリーチで海底・河底</li>
+            <li>大車輪 / 大竹林 / 大数隣 (役満) — 2〜8の同色七対子</li>
+            <li>四連刻・紅孔雀・黒一色 (役満)</li>
+            <li>大七星 (ダブル役満) — 字牌だけの七対子</li>
+          </ul>
+          <p><b>演出:</b> ツモでカンチャン・ペンチャンが埋まると牌が回転してドパる / リーチは全部アトミックリーチ / ツモは流れ星 / ロンは斬撃</p>
+        </div>
+      </details>
+      <div class="t-foot">クリック or タップで操作 ・ 牌にカーソルを乗せると待ちを表示</div>
+    </div>
+  </div>
+
+  <script src="js/tiles.js"></script>
+  <script src="js/hand.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
