@@ -44,7 +44,11 @@
       this.current = this.dealer;
     }
 
-    sleep(ms) { return new Promise((r) => setTimeout(r, ms * this.ui.speedFactor())); }
+    sleep(ms) {
+      const f = this.ui.speedFactor();
+      if (!f) return Promise.resolve(); // シミュレーションは待たない
+      return new Promise((r) => setTimeout(r, ms * f));
+    }
     seatWind(i) { return (i - this.dealer + this.N) % this.N; }
     /** 鳴いた相手の向き (1:下家 2:対面 3:上家)。三麻は対面がいない */
     relSeat(from, to) {
@@ -121,6 +125,7 @@
           hand: [], melds: [], discards: [], discardTypes: new Set(),
           riichi: false, doubleRiichi: false, openRiichi: false, riichiPending: false, ippatsu: false,
           tempFuriten: false, riichiFuriten: false, drawCount: 0, justDrew: null, kuikae: null, nagashiOk: true, nuki: [],
+          safeAfterRiichi: new Set(),
         });
       }
       for (let k = 0; k < 13; k++) {
@@ -199,6 +204,8 @@
         const t = T.tType(id);
         p.discards.push({ id, riichi: declaring, called: false, tsumogiri: id === p.justDrew });
         p.discardTypes.add(t);
+        // リーチ者が見逃した牌はその人に対して安全 (同巡・リーチ後フリテン)
+        for (const q of this.players) if (q !== p && q.riichi) q.safeAfterRiichi.add(t);
         if (!T.isYaochu(t)) p.nagashiOk = false;
         p.justDrew = null;
         p.kuikae = null;
@@ -394,7 +401,7 @@
       // 判断
       for (const r of list) {
         const q = this.players[r.who];
-        if (!q.human) r.action = g.AI.callAction(this, r.who, r.opts);
+        if (!q.human) r.action = (q.ai || g.AI).callAction(this, r.who, r.opts);
       }
       for (const r of list) {
         const q = this.players[r.who];
@@ -483,7 +490,7 @@
 
     async aiTurn(cur, opts) {
       await this.sleep(380);
-      return g.AI.turnAction(this, cur, opts);
+      return (this.players[cur].ai || g.AI).turnAction(this, cur, opts);
     }
 
     // ---------------- 精算 ----------------

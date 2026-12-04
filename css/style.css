@@ -470,3 +470,40 @@ body.sanma #tg-nuki { display: block; }
 .tbtn.san { font-size: 22px; padding: 12px 26px; background: linear-gradient(180deg, #ffd23f, #e07a00); box-shadow: 0 6px 0 #6b3a00, 0 0 26px rgba(255, 190, 40, .8); color: #2a1300; }
 .tbtn.san.alt { background: linear-gradient(180deg, #b98bff, #6a2fd8); box-shadow: 0 6px 0 #2e0f6b, 0 0 26px rgba(160, 100, 255, .8); color: #fff; }
 .meld.nuki { padding: 2px 4px 0; border-radius: 6px; background: rgba(255, 210, 63, .18); box-shadow: 0 0 0 1px rgba(255, 210, 63, .7); }
+
+/* ---------- AI成績 ---------- */
+.sbtn { margin: 4px auto 10px; display: block; font: inherit; font-weight: 900; font-size: 16px; padding: 9px 20px; border: 0; border-radius: 999px; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 0 18px rgba(47, 247, 255, .35); }
+.sbtn:hover { background: rgba(255, 255, 255, .22); }
+#aistats { position: fixed; inset: 0; z-index: 80; background: rgba(4, 0, 16, .82); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 16px; }
+#aistats.hidden { display: none; }
+.spanel { position: relative; width: min(980px, 100%); background: #140832; border-radius: 16px; padding: 18px 20px 22px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 0 40px rgba(160, 80, 255, .45); color: #f3ecff; }
+.spanel h2 { margin: 0 0 8px; font-size: 24px; }
+.spanel h3 { margin: 0 0 4px; font-size: 17px; color: #7ff7ff; }
+.sclose { position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; font-size: 24px; cursor: pointer; background: rgba(255, 255, 255, .12); color: #fff; }
+.stabs { display: flex; gap: 6px; margin-bottom: 6px; }
+.stabs button, .sbtns button { font: inherit; font-weight: 800; padding: 7px 16px; border-radius: 999px; border: 0; cursor: pointer; background: rgba(255, 255, 255, .1); color: #fff; }
+.stabs button.on { background: linear-gradient(180deg, #ff4fd8, #a0127e); }
+.sbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.sbtns button { background: linear-gradient(180deg, #4ff0ff, #0a7f9a); color: #04121a; }
+.sbtns button.stop { background: #ff5a5a; color: #fff; }
+.snote { margin: 0 0 8px; font-size: 13px; opacity: .75; }
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ssec { background: rgba(255, 255, 255, .05); border-radius: 12px; padding: 12px; margin-bottom: 10px; min-width: 0; }
+.rbars { display: grid; gap: 4px; margin-bottom: 8px; }
+.rrow { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 6px; font-size: 13px; }
+.rbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; font-size: 11px; font-weight: 800; }
+.rbar span { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; color: #10051f; }
+.rbar .r1 { background: #ffd23f; } .rbar .r2 { background: #b9c4d6; } .rbar .r3 { background: #e0915a; } .rbar .r4 { background: #6d5a8c; color: #fff; }
+.stbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.stbl th, .stbl td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .08); text-align: right; }
+.stbl th:first-child, .stbl td:first-child { text-align: left; opacity: .85; }
+.stbl tr.key td { font-weight: 900; color: #fff; }
+.stbl tr.hi td:not(:first-child) { color: #ffd23f; }
+.stbl tr.lo td:not(:first-child) { color: #c9a7ff; }
+.sdiff { margin: 8px 0 0; font-size: 14px; }
+.sdiff b { color: #7dff9a; }
+.slive { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 10px; }
+.sprog { position: relative; height: 18px; border-radius: 9px; background: rgba(255, 255, 255, .08); overflow: hidden; margin: 4px 0 10px; }
+.sprog-bar { height: 100%; background: linear-gradient(90deg, #ff4fd8, #4ff0ff); transition: width .2s; }
+.sprog span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+@media (max-width: 720px) { .sgrid { grid-template-columns: 1fr; } .stbl { font-size: 13px; } }

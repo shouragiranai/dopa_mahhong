@@ -104,11 +104,10 @@
 
   // ---------- 向聴数 ----------
   // 1つの色(数牌9種 or 字牌7種)で取りうる (面子, 塔子, 雀頭) の組をメモ化して列挙
-  const groupMemo = new Map();
+  // メモは「色ごとの枚数を5進数にした整数」で引く (文字列化しないので速い)
+  const suitMemo = new Array(1953125); // 5^9
+  const honorMemo = new Array(78125); // 5^7
   function groupOptions(arr, isHonor) {
-    const key = (isHonor ? 'z' : 'n') + arr.join('');
-    let res = groupMemo.get(key);
-    if (res) return res;
     const c = arr.slice();
     const n = c.length;
     const set = new Set();
@@ -131,28 +130,30 @@
     })(0, 0, 0, 0);
     // 支配される組を除去
     const all = [...set].map((v) => [Math.floor(v / 100), Math.floor(v / 10) % 10, v % 10]);
-    res = all.filter((a) => !all.some((b) => b !== a && b[2] === a[2] && b[0] >= a[0] && b[1] >= a[1] &&
+    return all.filter((a) => !all.some((b) => b !== a && b[2] === a[2] && b[0] >= a[0] && b[1] >= a[1] &&
       (b[0] > a[0] || b[1] > a[1])));
-    if (groupMemo.size > 200000) groupMemo.clear();
-    groupMemo.set(key, res);
-    return res;
+  }
+  function groupOf(counts, start, len) {
+    let key = 0;
+    for (let k = 0; k < len; k++) key = key * 5 + counts[start + k];
+    const memo = len === 9 ? suitMemo : honorMemo;
+    let r = memo[key];
+    if (r === undefined) {
+      r = groupOptions(counts.slice(start, start + len), len !== 9);
+      memo[key] = r;
+    }
+    return r;
   }
 
   function shantenNormal(counts, meldCount) {
     const need = 4 - meldCount;
-    const groups = [
-      groupOptions(counts.slice(0, 9), false),
-      groupOptions(counts.slice(9, 18), false),
-      groupOptions(counts.slice(18, 27), false),
-      groupOptions(counts.slice(27, 34), true),
-    ];
+    const g0 = groupOf(counts, 0, 9), g1 = groupOf(counts, 9, 9), g2 = groupOf(counts, 18, 9), g3 = groupOf(counts, 27, 7);
     let min = 8;
-    for (const a of groups[0]) for (const b of groups[1]) for (const c of groups[2]) for (const d of groups[3]) {
+    for (const a of g0) for (const b of g1) for (const c of g2) for (const d of g3) {
       const p = a[2] + b[2] + c[2] + d[2];
       if (p > 1) continue;
-      const m = a[0] + b[0] + c[0] + d[0];
+      let mm = a[0] + b[0] + c[0] + d[0];
       let t = a[1] + b[1] + c[1] + d[1];
-      let mm = m;
       if (mm > need) mm = need;
       if (mm + t > need) t = need - mm;
       const s = 2 * (need - mm) - t - p;

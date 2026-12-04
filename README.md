@@ -66,11 +66,36 @@ css/style.css     見た目
 js/tiles.js       牌の定義とSVG描画
 js/hand.js        和了判定・分解・向聴数・待ち
 js/score.js       役判定・符計算・点数
-js/ai.js          CPU思考
+js/ai.js          CPU思考 (強化AI)
+js/ai_legacy.js   旧AI (比較用)
+js/sim.js         AI同士の自動対局と集計
+js/stats.js       事前に回したシミュレーション結果 (tools/simulate.js が生成)
+js/statsview.js   タイトル画面の「AI成績」
 js/game.js        対局進行
 js/ui.js          描画・操作・結果画面
 js/effects.js     演出
 js/sound.js       効果音合成・読み上げ
+```
+
+## CPU (強化AI)
+
+打牌は「攻撃の価値 − 放銃リスク」で選びます。
+
+- 攻撃: 向聴数・有効牌の残り枚数・打点 (ドラ・赤・役牌)
+- 守備: リーチ者と3副露者に対して、現物 / リーチ後の通過牌 / 筋 / 壁 (ノーチャンス) / ワンチャンス / 字牌の見え枚数 / ドラ から危険度を見積もる。親は重め
+- リーチ: 基本即リー。役ありでダマ満貫以上ならダマ
+- 鳴き: 役 (役牌・断么九・染め手・対々和) が見込める時だけ。リーチを受けたら聴牌になる鳴きだけ
+- 相手リーチ中はカンしない
+
+タイトル画面の「📊 AI成績」で、数千半荘ぶんの 1〜4位率・対戦数・平均着順・和了率・放銃率などを見られます。
+同じ画面からブラウザ内で100半荘ずつ追加シミュレーションもできます。
+
+```
+node tools/simulate.js 3000              # 強化AI同士 (CPUコア数で並列)
+node tools/simulate.js 3000 vs           # 強化AI 1人 vs 旧AI 3人
+node tools/simulate.js 3000 vs --sanma   # 三麻
+node tools/simulate.js 3000 vs --write   # 結果を js/stats.js に保存
+AIP='{"riskW":8}' node tools/simulate.js 2000 vs   # パラメータを変えて比較
 ```
 
 ## テスト
